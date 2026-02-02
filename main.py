@@ -1,0 +1,37 @@
+import yfinance as yf
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+# 1. Download Data
+print("Fetching Bitcoin data...")
+data = yf.download('BTC-USD', period='2y', interval='1d')
+
+# We only need the 'Close' price for this project
+df = data[['Close']].copy()
+
+# 2. Scaling (Neural Networks love 0-1 range)
+scaler = MinMaxScaler(feature_range=(0, 1))
+scaled_data = scaler.fit_transform(df)
+
+# 3. Create the 10-day Sequences (Sliding Window)
+def create_sequences(data, window_size=10):
+    X = []
+    y = []
+    for i in range(window_size, len(data)):
+        # Get the previous 10 days for X
+        X.append(data[i-window_size:i, 0])
+        # Get the current day (the 11th day) for y
+        y.append(data[i, 0])
+    return np.array(X), np.array(y)
+
+X, y = create_sequences(scaled_data, window_size=10)
+
+# 4. Reshape X for the LSTM
+# LSTMs expect: [samples, time steps, features]
+X = np.reshape(X, (X.shape[0], X.shape[1], 1))
+
+print(f"Data Prepared!")
+print(f"X shape: {X.shape} (Sequences, Days, Features)")
+print(f"y shape: {y.shape}")
+
