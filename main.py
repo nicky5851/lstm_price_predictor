@@ -61,3 +61,19 @@ model.compile(optimizer='adam', loss='mean_squared_error')
 
 print("\n--- Phase 2 Complete ---")
 model.summary()
+
+# --- Phase 3: Training ---
+print("\nStarting Training... This might take a minute.")
+
+# epochs=20: The model will look at the entire dataset 20 times
+# batch_size=32: The model will look at 32 sequences before updating its "memory"
+# validation_split=0.1: We save 10% of the data to test if the model is actually learning
+history = model.fit(
+    X, y, 
+    epochs=20, 
+    batch_size=32, 
+    validation_split=0.1,
+    verbose=1
+)
+
+print("\n--- Phase 3 Complete: Training Finished ---")
