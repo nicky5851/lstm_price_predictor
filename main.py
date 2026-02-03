@@ -35,3 +35,29 @@ print(f"Data Prepared!")
 print(f"X shape: {X.shape} (Sequences, Days, Features)")
 print(f"y shape: {y.shape}")
 
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import LSTM, Dense, Dropout
+
+# 1. Define the "Sequential" Model (Stacking layers like LEGOs)
+model = Sequential()
+
+# 2. Add the LSTM layer
+# units=50: This is the number of memory cells. 
+# input_shape: 10 days of 1 feature (price).
+model.add(LSTM(units=50, return_sequences=False, input_shape=(X.shape[1], 1)))
+
+# 3. Add a Dropout layer
+# Helps the model stay honest by "forgetting" 20% of random data during training
+model.add(Dropout(0.2))
+
+# 4. Add the Output layer
+# We want exactly 1 number: the price for Day 11.
+model.add(Dense(units=1))
+
+# 5. Compile the model
+# 'adam' is the optimizer (the logic that improves the model)
+# 'mean_squared_error' is the score (lower is better)
+model.compile(optimizer='adam', loss='mean_squared_error')
+
+print("\n--- Phase 2 Complete ---")
+model.summary()
